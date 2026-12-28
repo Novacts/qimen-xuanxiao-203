@@ -1,0 +1,31 @@
+<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>奇门 · 玄霄录</title><link rel="icon" href="data:,">
+<style>
+body{margin:0;color:#fff6db;background:#102331;display:grid;min-height:100dvh;place-items:center;text-align:center;font:16px system-ui}
+body:before{content:"";position:fixed;inset:0;z-index:-1;background:linear-gradient(#05172688,#071524e8),url(forest.jpg) center/cover;filter:blur(7px)}
+main{width:min(82vw,460px)}h1{font:normal clamp(34px,7vw,58px) serif;letter-spacing:.12em;margin:18px 0 54px}small{letter-spacing:.45em;color:#ffda99;font-size:16px}
+progress{accent-color:#ffd887;width:100%;height:7px}button{color:inherit;background:#172433;border:1px solid;padding:10px 26px;font:inherit}p{color:#e6edf1}
+</style><main><small>云阙龙吟</small><h1>奇门 · 玄霄录</h1><progress value="0" max="100"></progress><p>正在载入秘境…</p><button hidden onclick="location.reload()">重新加载</button></main>
+<script>
+(async()=>{
+const parts=[["realm-b14b16369a30b1b3.bin",2643471],["realm-84a38488bce7ad58.bin",4673688],["realm-ed2d0a4674ed12d9.bin",2520331],["realm-7170aa45dd883bd2.bin",2259401],["realm-b81dd50f449d3f39.bin",4015872],["realm-b335f2c0cf3df6ac.bin",3832031],["realm-ab073d0a10e8cb46.bin",2301033],["realm-cf381cdd5422ecfe.bin",2311746],["realm-daf9716febc99e06.bin",2242969],["realm-d0438392098f84f9.bin",2377861],["realm-8b97ebfa7e1b8bba.bin",2754990],["realm-001e6095abbc7f69.bin",2766084],["realm-fab61e88d829065e.bin",4788126],["realm-f777409d7280fc25.bin",5270832],["realm-dfbd835fdb04794f.bin",5269749],["realm-b1a2d096775b5447.bin",4413134]], total=parts.reduce((s,p)=>s+p[1],0), result=[],bar=document.querySelector('progress'),msg=document.querySelector('p')
+let n=0,done=0
+try{
+ if(!window.DecompressionStream)throw Error('请使用新版 Edge 或 Chrome 浏览器打开')
+ async function work(){
+ while(n<parts.length){
+ const i=n++,[path,size]=parts[i]
+ const r=await fetch(path)
+ if(!r.ok)throw Error()
+ const data=await r.arrayBuffer()
+ if(data.byteLength!==size)throw Error()
+ result[i]=await new Response(new Blob([data]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer()
+ done+=size;bar.value=100*done/total;msg.textContent='正在载入秘境 · '+(done/1e6).toFixed(1)+' / '+(total/1e6).toFixed(1)+' MB'
+ }}
+ await Promise.all(Array.from({length:4},work))
+ msg.textContent='正在展开奇门阵…'
+ const html=await new Blob(result).text()
+ result.length=0
+ document.open();document.write(html);document.close()
+}catch(e){msg.textContent=window.DecompressionStream?'加载中断，请检查网络后重试':e.message;document.querySelector('button').hidden=false}
+})()
+</script></html>
